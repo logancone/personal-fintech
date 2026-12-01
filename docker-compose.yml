@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/app_database.db
+    volumes:
+      - ./data:/data
+    ports:
+      # Localhost only. Reach it remotely through Tailscale or an
+      # authenticated reverse proxy, never by exposing 8000 directly.
+      - "127.0.0.1:8000:8000"

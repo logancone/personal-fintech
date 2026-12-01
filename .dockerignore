@@ -1,0 +1,12 @@
+.venv
+**/node_modules
+.git
+.env
+.env.*
+*.db
+*.db-*
+__pycache__
+data
+frontend_test/dist
+.claude
+.vscode
