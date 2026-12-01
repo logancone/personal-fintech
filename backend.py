@@ -4,10 +4,12 @@ import logging
 import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 import plaid
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from plaid.model.country_code import CountryCode
 from plaid.model.item_public_token_exchange_request import ItemPublicTokenExchangeRequest
@@ -245,3 +247,10 @@ def retrieve_transactions():
             ],
             "count": len(transactions),
         }
+
+
+# Serve the built frontend in production. Mounted last so /api routes win.
+# Skipped in dev (no dist/), where Vite serves the UI and proxies /api.
+FRONTEND_DIST = Path(__file__).resolve().parent / "frontend_test" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
