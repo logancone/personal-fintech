@@ -6,7 +6,9 @@ import {
   createLinkToken,
   exchangePublicToken,
   getLinkStatus,
+  getSyncStatus,
   retrieveTransactions,
+  syncTransactions,
   usd,
 } from "./api.ts";
 import type { Transaction, Stream, Account, Category } from "./api.ts";
@@ -42,14 +44,15 @@ function totals(l: Transaction[]) {
 
 function compute(key: RangeKey, transactions: Transaction[]) {
   const { start, end, unit, hasPrior } = rangeBounds(key, transactions);
-  const span = end.getTime() - start.getTime();
-  const pStart = new Date(start.getTime() - span);
+  const days = dayNum(end) - dayNum(start);
+  // Step back whole calendar days (not ms) so DST shifts don't push pStart off midnight.
+  const pStart = new Date(start);
+  pStart.setDate(pStart.getDate() - days);
   const cur = transactions.filter((t) => t.date >= start && t.date < end);
   const prev = hasPrior
     ? totals(transactions.filter((t) => t.date >= pStart && t.date < start))
     : null;
   const now = totals(cur);
-  const days = dayNum(end) - dayNum(start);
   const spent = cur.filter((t) => t.amount < 0);
   const byCat = new Map<Category, number>();
   const byMerchant = new Map<string, number>();
@@ -69,7 +72,7 @@ function compute(key: RangeKey, transactions: Transaction[]) {
       .sort((a, b) => b.value - a.value),
     merchants: [...byMerchant].sort((a, b) => b[1] - a[1]).slice(0, 6),
     largest: [...spent].sort((a, b) => a.amount - b.amount)[0],
-    busiest: DOW[byDow.indexOf(Math.max(...byDow))],
+    busiest: spent.length ? DOW[byDow.indexOf(Math.max(...byDow))] : "—",
     noSpend: days - new Set(spent.map((t) => dayNum(t.date))).size,
     recent: [...cur]
       .sort((a, b) => b.date.getTime() - a.date.getTime())
@@ -126,6 +129,56 @@ export default function App() {
   const [linkToken, setLinkToken] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSynced, setLastSynced] = useState<Date | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  // Pick up background syncs: read the server's sync status now and every 5 minutes.
+  useEffect(() => {
+    let cancelled = false;
+
+    const poll = async (reloadTransactions: boolean) => {
+      try {
+        const status = await getSyncStatus();
+        if (cancelled) return;
+        setLastSynced(status.lastSynced);
+        setSyncError(status.error);
+        if (reloadTransactions) {
+          const fresh = await retrieveTransactions();
+          if (!cancelled) setTransactions(fresh);
+        }
+      } catch {
+        // Transient network error; the next tick will retry.
+      }
+    };
+
+    void poll(false);
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void poll(true);
+    }, 5 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  const handleRefresh = useCallback(async () => {
+    setSyncing(true);
+    setLinkError(null);
+    try {
+      await syncTransactions();
+      setTransactions(await retrieveTransactions());
+      const status = await getSyncStatus();
+      setLastSynced(status.lastSynced ?? new Date());
+      setSyncError(status.error);
+    } catch (cause: unknown) {
+      setLinkError(
+        cause instanceof Error ? cause.message : "Unable to sync transactions.",
+      );
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
 
   const handleLinkSuccess = useCallback(async (publicToken: string | null) => {
     if (!publicToken) {
@@ -244,7 +297,19 @@ export default function App() {
           <span className="mark" aria-hidden />
           Ledger
         </div>
-        <div className="sync">Synced 2 minutes ago</div>
+        <div className="sync">
+          {lastSynced
+            ? `Synced at ${lastSynced.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`
+            : "Not synced yet"}
+          {syncError && " (last sync failed)"}
+        </div>
+        <button
+          type="button"
+          onClick={() => void handleRefresh()}
+          disabled={!connected || syncing}
+        >
+          {syncing ? "Syncing..." : "Refresh"}
+        </button>
         <button
           type="button"
           onClick={() => open()}

@@ -1,3 +1,6 @@
+import datetime
+import threading
+
 import plaid
 from plaid.api import plaid_api
 from plaid.model.transactions_sync_request import TransactionsSyncRequest
@@ -75,6 +78,23 @@ def apply_page(session, response):
         row = session.get(Transaction, removed["transaction_id"])
         if row:
             session.delete(row)
+
+
+_sync_lock = threading.Lock()
+sync_state: dict[str, object] = {"last_synced": None, "error": None}
+
+
+def locked_sync(access_token: str, item_id: int = 1) -> int:
+    """Run a sync one at a time and record when it last succeeded or failed."""
+    with _sync_lock:
+        try:
+            count = sync_available_transactions(access_token, item_id)
+        except Exception as exc:
+            sync_state["error"] = f"{type(exc).__name__}: {exc}"[:300]
+            raise
+        sync_state["last_synced"] = datetime.datetime.now().astimezone().isoformat()
+        sync_state["error"] = None
+        return count
 
 
 def sync_available_transactions(access_token: str, item_id: int = 1) -> int:

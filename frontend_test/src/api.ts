@@ -128,6 +128,29 @@ export async function exchangePublicToken(publicToken: string): Promise<void> {
   }
 }
 
+export async function syncTransactions(): Promise<void> {
+  const response = await fetch("/api/sync_transactions", { method: "POST" });
+  if (!response.ok) {
+    throw new Error(`Could not sync transactions (${response.status}).`);
+  }
+}
+
+export async function getSyncStatus(): Promise<{
+  lastSynced: Date | null;
+  error: string | null;
+}> {
+  const response = await fetch("/api/sync_status");
+  if (!response.ok) {
+    throw new Error(`Could not read sync status (${response.status}).`);
+  }
+  const data: { last_synced: string | null; error: string | null } =
+    await response.json();
+  return {
+    lastSynced: data.last_synced ? new Date(data.last_synced) : null,
+    error: data.error,
+  };
+}
+
 export async function getLinkStatus(): Promise<boolean> {
   const response = await fetch("/api/link_status");
   if (!response.ok) {
