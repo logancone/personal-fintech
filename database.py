@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 import os
 
+from dotenv import load_dotenv
+
 
 # Superclass for all table classes
 class Base(DeclarativeBase):
@@ -40,6 +42,7 @@ def create_tables():
     Base.metadata.create_all(engine)
 
 # Creates the engine and the Session class, doesn't actually create a session though
-engine = create_engine("sqlite:///app_database.db")
+load_dotenv()
+engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///app_database.db"))
 
 Session = sessionmaker(bind=engine)
