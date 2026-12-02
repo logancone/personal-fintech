@@ -15,6 +15,6 @@ Personal finance dashboard: FastAPI + SQLite backend syncing transactions from P
 - Starting the backend runs a real Plaid sync against the user's bank data (read-only at Plaid, but it advances the stored cursor).
 
 ## Where config lives
-- `.env` (gitignored): `PLAID_ENV` (`sandbox`|`production`), `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_PRODUCTION_SECRET`, `PLAID_REDIRECT_URI`, optional `DATABASE_URL` (default `sqlite:///app_database.db`) and `SYNC_INTERVAL_MINUTES` (default 360).
+- `.env` (gitignored): `PLAID_ENV` (`sandbox`|`production`), `PLAID_CLIENT_ID`, `PLAID_SANDBOX_SECRET`, `PLAID_PRODUCTION_SECRET`, `PLAID_REDIRECT_URI`, optional `DATABASE_URL` (default `sqlite:///app_database.db`) and `SYNC_INTERVAL_MINUTES` (default 360).
 - `.env.example` lists the variable names with placeholder values.
 - Production: `Dockerfile` + `docker-compose.yml`; see README "Deploying to the laptop".

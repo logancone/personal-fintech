@@ -32,13 +32,13 @@ def get_plaid_client():
         secret_id = os.getenv("PLAID_PRODUCTION_SECRET")
     elif environment == "sandbox":
         host = plaid.Environment.Sandbox
-        secret_id = os.getenv("PLAID_SECRET")
+        secret_id = os.getenv("PLAID_SANDBOX_SECRET")
     else:
         raise RuntimeError("PLAID_ENV must be 'sandbox' or 'production'.")
 
     client_id = os.getenv("PLAID_CLIENT_ID")
     if not client_id or not secret_id:
-        secret_name = "PLAID_PRODUCTION_SECRET" if environment == "production" else "PLAID_SECRET"
+        secret_name = "PLAID_PRODUCTION_SECRET" if environment == "production" else "PLAID_SANDBOX_SECRET"
         raise RuntimeError(f"Set PLAID_CLIENT_ID and {secret_name}.")
 
     configuration = plaid.Configuration(

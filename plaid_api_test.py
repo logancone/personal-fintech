@@ -17,7 +17,7 @@ from database import Session, Transaction
 load_dotenv()
 
 client_id = os.getenv("PLAID_CLIENT_ID")
-secret_id = os.getenv("PLAID_SECRET")
+secret_id = os.getenv("PLAID_SANDBOX_SECRET")
 
 configuration = plaid.Configuration(
     host=plaid.Environment.Sandbox,

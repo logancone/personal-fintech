@@ -15,7 +15,7 @@ In another terminal: `cd frontend_test; npm install; npm run dev`.
 | --- | --- |
 | `PLAID_ENV` | `sandbox` or `production` |
 | `PLAID_CLIENT_ID` | Plaid client id |
-| `PLAID_SECRET` | Plaid sandbox secret |
+| `PLAID_SANDBOX_SECRET` | Plaid sandbox secret |
 | `PLAID_PRODUCTION_SECRET` | Plaid production secret |
 | `PLAID_REDIRECT_URI` | Optional, for OAuth institutions |
 | `DATABASE_URL` | Optional, default `sqlite:///app_database.db` |
