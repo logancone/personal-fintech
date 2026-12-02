@@ -2,13 +2,15 @@
   "permissions": {
     "deny": [
       "Read(**/.env)",
-      "Read(**/.env.*)",
       "Edit(**/.env)",
-      "Edit(**/.env.*)",
+      "Grep(**/.env)",
+
       "Read(**/*.db)",
       "Read(**/*.db-*)",
       "Edit(**/*.db)",
-      "Edit(**/*.db-*)"
+      "Edit(**/*.db-*)",
+      "Grep(**/*.db)",
+      "Grep(**/*.db-*)"
     ]
   }
 }

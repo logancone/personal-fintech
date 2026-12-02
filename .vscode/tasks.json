@@ -4,7 +4,8 @@
     {
       "label": "api",
       "type": "shell",
-      "command": "python -m uvicorn backend:app --reload",
+      "command": ".venv/Scripts/python.exe -m uvicorn backend:app --reload",
+      // "command": "$env:SYNC_INTERVAL_MINUTES = '1'; .venv/Scripts/python.exe -m uvicorn backend:app --port 8011",
       "options": { "cwd": "${workspaceFolder}" },
       "isBackground": true
     },
